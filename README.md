@@ -34,31 +34,31 @@ Path reconstruction
 
 Functions Implemented
 
-Set Start
+Set Start:
 This function allows the user to select a starting node in the grid.
 
-Set End
+Set End:
 This function allows the user to select a destination node.
 
-Add Wall
+Add Wall:
 This function places an obstacle in the grid which blocks the path.
 
-Remove Wall
+Remove Wall:
 This function removes an obstacle from the grid.
 
-Run Dijkstra
+Run Dijkstra:
 This function executes Dijkstra’s algorithm to compute the shortest path from start to end. The algorithm explores nodes based on minimum distance.
 
-Run A*
+Run A*:
 This function executes A* search using a heuristic function to guide the search efficiently toward the destination.
 
-Reset Grid
+Reset Grid:
 This function resets the grid by clearing walls, visited nodes, costs, and parent references, restoring the initial state.
 
-Exit
+Exit:
 This function allows the user to terminate the application.
 
-Conclusion
+Conclusion:
 The project "GraphNav Visualizer" is developed to demonstrate shortest path algorithms in a grid-based environment using real-time visualization.
 It helps in understanding graph traversal, heuristic optimization, and path reconstruction techniques.
 The project can be further extended by:
