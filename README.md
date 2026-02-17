@@ -8,7 +8,7 @@ The project is implemented using Object-Oriented Programming (OOP) concepts, cla
 
 The following classes are used:
 
-1️ Node Class
+1️ Node Class:
 The Node structure stores:
 Row and Column position
 gCost (distance from start)
@@ -17,7 +17,7 @@ Wall status
 Visited status
 Parent pointer for path reconstruction
 
-2️. Grid Class
+2️. Grid Class:
 The Grid class manages:
 Grid creation
 Valid cell checking
@@ -25,7 +25,7 @@ Wall placement and removal
 Reset functionality
 Console visualization
 
-3️. AlgorithmVisualizer Class
+3️. AlgorithmVisualizer Class:
 This class handles:
 Execution of Dijkstra’s algorithm
 Execution of A* algorithm
