@@ -1,0 +1,305 @@
+#include <bits/stdc++.h>
+using namespace std;
+const int INF = numeric_limits<int>::max();
+class Node {
+public:
+    int row, col;
+    int gCost;
+    int hCost;
+    bool isWall;
+    bool visited;
+    pair<int,int> parent;
+
+    Node(int r = 0, int c = 0) {
+        row = r;
+        col = c;
+        gCost = INF;
+        hCost = 0;
+        isWall = false;
+        visited = false;
+        parent = {-1, -1};
+    }
+
+    int fCost() const {
+        return gCost + hCost;
+    }
+};
+
+class Compare {
+public:
+    bool operator()(Node* a, Node* b) const {
+        return a->fCost() > b->fCost();
+    }
+};
+
+class Grid {
+public:
+    int rows, cols;
+    vector<vector<Node>> grid;
+
+    Grid(int r, int c) {
+        rows = r;
+        cols = c;
+        grid.resize(rows, vector<Node>(cols));
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                grid[i][j] = Node(i, j);
+    }
+
+    bool isValid(int r, int c) {
+        return r >= 0 && r < rows && c >= 0 && c < cols;
+    }
+
+    void fullReset() {
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++) {
+                grid[i][j].isWall = false;
+                grid[i][j].visited = false;
+                grid[i][j].gCost = INF;
+                grid[i][j].hCost = 0;
+                grid[i][j].parent = {-1,-1};
+            }
+    }
+
+    void resetSearchData() {
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++) {
+                grid[i][j].visited = false;
+                grid[i][j].gCost = INF;
+                grid[i][j].hCost = 0;
+                grid[i][j].parent = {-1,-1};
+            }
+    }
+
+    void display(pair<int,int> start,
+                 pair<int,int> end,
+                 vector<pair<int,int>> path = {}) {
+
+#ifdef _WIN32
+        system("cls");
+#else
+        system("clear");
+#endif
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+
+                if (make_pair(i,j) == start)
+                    cout << "S ";
+                else if (make_pair(i,j) == end)
+                    cout << "E ";
+                else if (grid[i][j].isWall)
+                    cout << "# ";
+                else if (find(path.begin(), path.end(), make_pair(i,j)) != path.end())
+                    cout << "* ";
+                else if (grid[i][j].visited)
+                    cout << "v ";
+                else
+                    cout << ". ";
+            }
+            cout << endl;
+        }
+    }
+};
+
+class AlgorithmVisualizer {
+public:
+    Grid* grid;
+
+    AlgorithmVisualizer(Grid* g) {
+        grid = g;
+    }
+
+    int heuristic(pair<int,int> a, pair<int,int> b) {
+        return abs(a.first - b.first) + abs(a.second - b.second);
+    }
+
+    vector<pair<int,int>> run(pair<int,int> start,
+                              pair<int,int> end,
+                              bool useAStar) {
+
+        grid->resetSearchData();
+
+        priority_queue<Node*, vector<Node*>, Compare> pq;
+
+        Node* startNode = &grid->grid[start.first][start.second];
+        startNode->gCost = 0;
+        startNode->hCost = useAStar ? heuristic(start,end) : 0;
+        pq.push(startNode);
+
+        int directions[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        while (!pq.empty()) {
+
+            Node* current = pq.top();
+            pq.pop();
+
+            if (current->visited)
+                continue;
+
+            current->visited = true;
+
+            grid->display(start, end);
+            this_thread::sleep_for(chrono::milliseconds(40));
+
+            if (make_pair(current->row,current->col) == end)
+                break;
+
+            for (auto &d : directions) {
+
+                int newRow = current->row + d[0];
+                int newCol = current->col + d[1];
+
+                if (grid->isValid(newRow,newCol)) {
+
+                    Node* neighbor = &grid->grid[newRow][newCol];
+
+                    if (!neighbor->isWall && !neighbor->visited) {
+
+                        int newCost = current->gCost + 1;
+
+                        if (newCost < neighbor->gCost) {
+                            neighbor->gCost = newCost;
+                            neighbor->hCost = useAStar ?
+                                heuristic({newRow,newCol}, end) : 0;
+
+                            neighbor->parent = {current->row,current->col};
+                            pq.push(neighbor);
+                        }
+                    }
+                }
+            }
+        }
+
+        vector<pair<int,int>> path;
+
+        Node* endNode = &grid->grid[end.first][end.second];
+
+        if (!endNode->visited)
+            return path;
+
+        pair<int,int> curr = end;
+
+        while (curr != start) {
+            path.push_back(curr);
+            curr = grid->grid[curr.first][curr.second].parent;
+        }
+
+        path.push_back(start);
+        reverse(path.begin(), path.end());
+
+        return path;
+    }
+};
+
+int main() {
+
+    int rows, cols;
+    cout << "Enter grid size (rows cols): ";
+    cin >> rows >> cols;
+
+    if (rows <= 0 || cols <= 0) {
+        cout << "Invalid grid size!\n";
+        return 0;
+    }
+
+    Grid grid(rows, cols);
+    AlgorithmVisualizer visualizer(&grid);
+
+    pair<int,int> start = {0,0};
+    pair<int,int> end = {rows-1, cols-1};
+
+    int choice;
+
+    while (true) {
+
+        grid.display(start,end);
+
+        cout << "\n--- MENU ---\n";
+        cout << "1. Set Start\n";
+        cout << "2. Set End\n";
+        cout << "3. Add Wall\n";
+        cout << "4. Remove Wall\n";
+        cout << "5. Run Dijkstra\n";
+        cout << "6. Run A*\n";
+        cout << "7. Reset Grid\n";
+        cout << "8. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            int r,c;
+            cout << "Enter start (row col): ";
+            cin >> r >> c;
+            if (grid.isValid(r,c) && !grid.grid[r][c].isWall)
+                start = {r,c};
+            else
+                cout << "Invalid start!\n";
+        }
+
+        else if (choice == 2) {
+            int r,c;
+            cout << "Enter end (row col): ";
+            cin >> r >> c;
+            if (grid.isValid(r,c) && !grid.grid[r][c].isWall)
+                end = {r,c};
+            else
+                cout << "Invalid end!\n";
+        }
+
+        else if (choice == 3) {
+            int r,c;
+            cout << "Enter wall position(row col): ";
+            cin >> r >> c;
+            if (grid.isValid(r,c) &&
+                make_pair(r,c)!=start &&
+                make_pair(r,c)!=end)
+                grid.grid[r][c].isWall = true;
+            else
+                cout << "Cannot place wall there!\n";
+        }
+
+        else if (choice == 4) {
+            int r,c;
+            cout << "Enter position to remove wall(row col): ";
+            cin >> r >> c;
+            if (grid.isValid(r,c))
+                grid.grid[r][c].isWall = false;
+        }
+
+        else if (choice == 5 || choice == 6) {
+
+            bool useAStar = (choice == 6);
+
+            auto path = visualizer.run(start,end,useAStar);
+
+            grid.display(start,end,path);
+
+            if (path.empty())
+                cout << "\nNo path found!\n";
+            else
+                cout << "\nCorrect Path Length: "
+                     << path.size()-1 << endl;
+
+            cout << "Press Enter to continue...";
+            cin.ignore();
+            cin.get();
+        }
+
+        else if (choice == 7) {
+            grid.fullReset();
+            cout << "Grid  reseted successfully!\n";
+            this_thread::sleep_for(chrono::milliseconds(500));
+        }
+
+        else if (choice == 8) {
+            break;
+        }
+
+        else {
+            cout << "Invalid option!\n";
+        }
+    }
+
+    return 0;
+}
